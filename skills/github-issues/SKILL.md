@@ -1,25 +1,25 @@
 ---
 name: github-issues
-description: Use when creating, viewing, updating, or searching GitHub issues through the authenticated gh CLI. Also use when analyzing a repository to plan issues or epics with subtasks. Trigger: github, issue, epic, subtask, label, milestone, assign.
+description: Use when creating, viewing, updating, or searching GitHub issues through the authenticated gh CLI, and for issue/PR title, label and commit conventions. Trigger: github, issue, epic, subtask, label, milestone, assign, commit.
 ---
 
 # GitHub Issues (vía `gh`)
 
+Política de acceso a la forja (CLI autenticada, verificación y bloqueo si falta): `AGENTS.md` → "Forge Access: Authenticated CLIs First". Metodología de epics, cambios semánticos y PRs/MRs: skill `forge-workflow`.
+
 ## Herramientas
 
-Toda operación contra GitHub se hace con `gh` (ver la política "Forge Access: Authenticated CLIs First" en `AGENTS.md`). Si `gh` no está instalado o no está autenticado, **detente y exige** `gh auth login`; no uses tokens, `curl` con tokens ni MCP.
+| Necesidad       | Comando |
+| --------------- | ------- |
+| Crear issue     | `gh issue create --repo OWNER/REPO --title "..." --body-file <archivo>` |
+| Editar issue    | `gh issue edit <n> --repo OWNER/REPO ...` (título, labels, body) |
+| Ver issue       | `gh issue view <n> --repo OWNER/REPO` |
+| Ver comentarios | `gh issue view <n> --repo OWNER/REPO --comments` |
+| Listar issues   | `gh issue list --repo OWNER/REPO --state open --label ... --assignee ...` |
+| Comentar        | `gh issue comment <n> --repo OWNER/REPO --body-file <archivo>` |
+| Cerrar          | `gh issue close <n> --repo OWNER/REPO --reason completed` |
 
-| Necesidad      | Comando |
-| -------------- | ------- |
-| Crear issue    | `gh issue create --repo OWNER/REPO --title "..." --body-file <archivo>` |
-| Editar issue   | `gh issue edit <n> --repo OWNER/REPO ...` (título, labels, body) |
-| Ver issue      | `gh issue view <n> --repo OWNER/REPO` |
-| Ver comentarios| `gh issue view <n> --repo OWNER/REPO --comments` |
-| Listar issues  | `gh issue list --repo OWNER/REPO --state open --label ... --assignee ...` |
-| Comentar       | `gh issue comment <n> --repo OWNER/REPO --body-file <archivo>` |
-| Cerrar         | `gh issue close <n> --repo OWNER/REPO --reason completed` |
-
-Para lo que no cubra un subcomando, usa `gh api` (REST) o `gh api graphql`.
+Para lo que no cubra un subcomando, usa `gh api` (REST) o `gh api graphql`; la sesión autenticada de la CLI se usa automáticamente, sin gestionar tokens.
 
 ## Crear sub-issues (GraphQL)
 
@@ -48,17 +48,18 @@ gh api graphql \
   -f parent="$PARENT_NODE_ID"
 ```
 
-`gh api` usa la sesión autenticada de la CLI; no hace falta gestionar tokens.
-
 ## GitLab
 
 Este skill describe el modelo de issues/sub-issues de GitHub. En GitLab:
 
 - Usa `glab issue create/view/list/comment` y `glab api`.
 - Los epics y la jerarquía de issues de GitLab son distintos (epics de grupo y `parent_id` en la API de issues); no traslades `parentIssueId` de GitHub. Consulta la API de la instancia concreta.
-- Si `glab` no está instalado o autenticado, detente y exige `glab auth login`.
 
-## Prefijos de título
+## Convenciones (defecto si el repo no define las suyas)
+
+Prevalecen siempre los tipos de issue, labels y prefijos definidos por el repositorio; lo siguiente aplica solo cuando no hay convención propia.
+
+### Prefijos de título
 
 | Prefijo | Uso |
 |---------|-----|
@@ -71,17 +72,16 @@ Este skill describe el modelo de issues/sub-issues de GitHub. En GitLab:
 | `test:` | Tests |
 | `revert:` | Reversión |
 
-Sub-issues de proyecto: `[F1.1]`, `[FE.2]` — sin números hardcodeados en títulos.
+Ejemplo en proyectos con numeración de módulos: `[F1.1]`, `[FE.2]` — sin números hardcodeados en títulos.
 
-## Labels
+### Labels
 
 - `epic` — issue padre que agrupa subtasks.
 - `blocked` — esperando dependencia externa.
 - `in-progress` — en desarrollo activo.
+- Tamaño opcional: `xs`, `s`, `m`, `xl`.
 
-Tamaño opcional: `xs`, `s`, `m`, `xl`.
-
-## Commits
+### Commits
 
 `tipo: descripción breve`. Commits atómicos y pequeños. Pasa el lint/check definido por el repositorio antes de commit (no asumas una herramienta concreta: puede ser `ruff`, `golangci-lint`, `eslint`, etc.).
 

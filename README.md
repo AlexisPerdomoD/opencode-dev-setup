@@ -16,44 +16,40 @@ No hay dependencias que instalar: este repo solo contiene configuración, instru
 ```
 ├── opencode.json          # Configuración principal (MCP y schema)
 ├── cli.json               # Ajustes de la CLI/TUI de OpenCode
-├── AGENTS.md              # Instrucciones globales (issues, PRs, forjas, verificación)
+├── AGENTS.md              # Instrucciones globales (CLI-first, verificación, out-of-scope)
 ├── README.md
 └── skills/
-    ├── github-issues/     # Issues, epics y sub-issues de GitHub vía gh
-    └── github-workflow/   # Contexto, convenciones y acceso a forjas
+    ├── forge-workflow/    # Metodología de issues/epics, cambios semánticos y PRs/MRs
+    ├── github-issues/     # Comandos gh y convenciones de issues
+    └── github-workflow/   # Contexto de sesión y descubrimiento en forjas
 ```
 
 ## Forjas: GitHub y GitLab (CLI-first)
 
-La forma canónica de interactuar con GitHub y GitLab son las CLIs oficiales autenticadas en el entorno, no servidores MCP ni tokens gestionados a mano:
+La vía canónica para GitHub y GitLab son las CLIs autenticadas. La **política completa** (reglas, verificación de identidad y bloqueo si falta CLI o login) está en `AGENTS.md` → "Forge Access: Authenticated CLIs First". El transporte git (`clone`, `fetch`, `pull`, `push`) sigue usando las credenciales git del repositorio.
 
-| Forja  | CLI    | Verificar estado   | Autenticación    |
-| ------ | ------ | ------------------ | ---------------- |
-| GitHub | `gh`   | `gh auth status`   | `gh auth login`  |
-| GitLab | `glab` | `glab auth status` | `glab auth login` |
+Instalación y login:
 
-- Issues, PRs/MRs, comentarios, labels, releases y llamadas a la API van por `gh`/`glab` (y `gh api`/`glab api` para lo que no cubra un subcomando).
-- Si la CLI no está instalada o no está autenticada, el agente debe **detener la tarea y exigir la acción del usuario** (instalar la CLI y hacer login), en lugar de improvisar con tokens, `curl` o MCP.
-- El transporte git habitual (`clone`, `fetch`, `pull`, `push`) sigue usando las credenciales git del repositorio; esta política aplica a operaciones de forja/API.
-- Si el usuario pide explícitamente otro canal para una tarea concreta, se usa ese canal solo para esa tarea.
-
-Instalación de las CLIs (según tu distribución):
-
-- `gh`: <https://github.com/cli/cli#installation>
-- `glab`: <https://gitlab.com/gitlab-org/cli#installation> — por ejemplo `sudo xbps-install -S glab` en Void Linux o `sudo pacman -S glab` en Arch; en otros sistemas usa los paquetes oficiales o los binarios del proyecto.
+| Forja  | CLI    | Instalación | Login |
+| ------ | ------ | ----------- | ----- |
+| GitHub | `gh`   | <https://github.com/cli/cli#installation> | `gh auth login` |
+| GitLab | `glab` | <https://gitlab.com/gitlab-org/cli#installation> — p. ej. `sudo xbps-install -S glab` en Void Linux o `sudo pacman -S glab` en Arch | `glab auth login` |
 
 ## Skills incluidos
 
-- **github-issues**: creación y gestión de issues/epics/sub-issues de GitHub con `gh` (GraphQL para sub-issues). Incluye notas para el equivalente en GitLab.
-- **github-workflow**: contexto de sesión, convenciones de commits/PRs y navegación de repositorios con `gh`/`glab`.
+Los skills se cargan bajo demanda, según la tarea:
+
+- **forge-workflow**: metodología de issues/epics, cambios semánticos en el árbol de issues, PRs/MRs y verificación de descripciones.
+- **github-issues**: comandos `gh` para issues y sub-issues (GraphQL), convenciones de títulos, labels y commits; notas para GitLab.
+- **github-workflow**: contexto al inicio de sesión y comandos de descubrimiento de forja con `gh`/`glab`.
 
 ## MCP
 
 Los servidores MCP se declaran en `opencode.json` bajo `mcp.servers`. En OpenCode V2 se usa `"disabled": true` para dejar un servidor declarado sin conectarlo (no existe `enabled`).
 
-| Servidor   | Tipo  | Estado                     | Requisitos              |
-| ---------- | ----- | -------------------------- | ----------------------- |
-| `linkedin` | local | deshabilitado por defecto  | `uv`/`uvx` y sesión de LinkedIn |
+| Servidor   | Tipo  | Estado                    | Requisitos              |
+| ---------- | ----- | ------------------------- | ----------------------- |
+| `linkedin` | local | deshabilitado por defecto | `uv`/`uvx` y sesión de LinkedIn |
 
 ### LinkedIn (opcional)
 
