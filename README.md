@@ -4,14 +4,32 @@ Reproducible [opencode](https://opencode.ai) (V2) configuration as a development
 
 ## Setup
 
+OpenCode reads its global config, CLI settings, instructions, and skills from
+`~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`). This repository **is** that
+directory, so clone it directly into the canonical path for every file to take
+effect automatically:
+
 ```bash
-git clone https://github.com/AlexisPerdomoD/opencode-dev-setup.git
-cd opencode-dev-setup
+git clone https://github.com/AlexisPerdomoD/opencode-dev-setup.git ~/.config/opencode
 ```
 
-There are no dependencies to install: this repo contains only configuration, instructions, and skills. OpenCode automatically discovers skills under `skills/` and loads `AGENTS.md` as global instructions.
+If you already cloned it elsewhere, symlink it into place (back up or remove any
+existing `~/.config/opencode` first):
+
+```bash
+ln -s /path/to/opencode-dev-setup ~/.config/opencode
+```
+
+There are no dependencies to install: this repo contains only configuration,
+instructions, and skills. Nothing has to be copied into individual projects —
+`cli.json` is global-only, and `AGENTS.md` and `skills/` are discovered
+automatically from the config directory.
 
 ## Structure
+
+Installed at `~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`). OpenCode resolves
+`opencode.json` (global config), `cli.json` (global CLI/TUI settings), `AGENTS.md`
+(global instructions), and `skills/` (global skills) from this directory:
 
 ```
 ├── opencode.json          # Main config (MCP and schema)
