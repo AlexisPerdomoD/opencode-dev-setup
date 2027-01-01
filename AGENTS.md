@@ -1,9 +1,29 @@
 # Global OpenCode Instructions
 
+## Forge Access: Authenticated CLIs First
+
+The canonical way to interact with GitHub and GitLab is the official CLI authenticated in this environment:
+
+- **GitHub → `gh`** for issues, pull requests, reviews, releases, repository metadata, and API calls (`gh api`).
+- **GitLab → `glab`** for issues, merge requests, reviews, releases, repository metadata, and API calls (`glab api`).
+
+Rules:
+
+1. Use the CLI for every forge operation, read or write. Do not use forge MCP servers, hand-managed tokens, or token-bearing `curl` as the default path.
+2. The user may explicitly request a different channel for a specific task (an MCP server, a token, the web UI); follow that instruction for that task only.
+3. Before any operation that depends on identity or permissions, verify the CLI is installed and authenticated:
+   - `gh auth status` (identity: `gh api user --jq .login`)
+   - `glab auth status` (identity: `glab api user --jq .username`)
+4. If the CLI is missing or not authenticated, do **not** work around it with tokens, MCP servers, or `curl`. Stop, state exactly what is missing, and require the user to act: install `gh`/`glab` if absent, then run `gh auth login` or `glab auth login` (choosing the correct host, including self-managed GitLab instances). Wait for confirmation before continuing.
+5. Ordinary git transport (`clone`, `fetch`, `pull`, `push`) keeps using the repository's configured git credentials; this policy covers forge and API operations.
+6. Never ask the user to paste a token into chat when the CLI's own login flow works, and never commit tokens or write them into tracked files.
+
 ## GitHub Issues and Epics
 
+> These rules are written for GitHub. On GitLab, apply the same methodology through `glab` and the GitLab API, respecting GitLab's own epic/issue and merge-request model.
+
 - Before creating a GitHub issue, search the repository for duplicates or related issues.
-- Before GitHub operations that depend on permissions or identity, retrieve the authenticated user context.
+- Before GitHub/GitLab operations that depend on permissions or identity, verify the authenticated CLI context as defined in [Forge Access: Authenticated CLIs First](#forge-access-authenticated-clis-first).
 - Use the repository's available issue type and label conventions when creating or updating issues.
 - Inspect the current repository implementation before changing an issue description. Do not infer status from an old issue body, roadmap, or report.
 - Keep epic issues stable and architectural. An epic should describe purpose, scope, principles, decisions, contracts, responsibilities, and references.
@@ -38,6 +58,7 @@ When a decision replaces an earlier one, record it explicitly in the owning issu
 - Before creating a pull request, search for and use the repository pull request template if one exists.
 - **Always link the issue with a closing keyword.** Include `Closes #<n>` in the PR description, one line per issue, so GitHub closes the linked issue automatically on merge. GitHub accepts `close`, `closes`, `closed`, `fix`, `fixes`, `fixed`, `resolve`, `resolves` and `resolved`; never rely on the title or an informal mention.
 - **Closing keywords only fire against the default branch.** A task PR whose base is an integration branch (`feat/<ctx>/<se>-<slug>`) does not auto-close its issue: close it explicitly after the merge, or make sure the stable PR carries `Closes #<n>`.
+- The same workflow applies to GitLab merge requests through `glab mr` and `glab api`; `Closes #<n>` works the same way.
 - Align the pull request description with the actual diff and current runtime behavior.
 - State clearly what is included, what is intentionally excluded, how it was verified, and which follow-up issues contain deferred work.
 - Do not describe a stub, mock, interface, or test double as a production integration.

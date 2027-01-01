@@ -6,16 +6,24 @@
 - `glob` + `grep` — estructura y navegación del codebase.
 - `read` — archivos relevantes.
 
-## GitHub y equipos
+## Forja (GitHub / GitLab)
 
-- `github_get_me` — identidad y permisos.
-- `github_get_teams` — equipos accesibles.
-- `github_search_repositories` — encontrar repos.
-- `github_list_issues`, `github_list_pull_requests` — estado de trabajo.
+La vía canónica son las CLIs autenticadas; ver `AGENTS.md` ("Forge Access: Authenticated CLIs First").
+
+- GitHub (`gh`):
+  - `gh api user --jq .login` — identidad.
+  - `gh api user/teams` — equipos del usuario (o `gh api orgs/<org>/teams`).
+  - `gh search repos <query>` — encontrar repos.
+  - `gh issue list` / `gh pr list` — estado de trabajo.
+- GitLab (`glab`):
+  - `glab api user --jq .username` — identidad.
+  - `glab repo list` / `glab api projects` — proyectos.
+  - `glab issue list` / `glab mr list` — estado de trabajo.
+- Si la CLI no existe o no está autenticada, no improvises con tokens/MCP: repórtalo y exige el login correspondiente.
 
 ## Código
 
-- `task` con agente `explore` — búsquedas amplias.
+- Subagente `explore` — búsquedas amplias.
 - `grep` / `glob` — navegación directa.
 
 ## Notas

@@ -1,43 +1,62 @@
 ---
 name: github-issues
-description: Use when creating, viewing, updating, or searching GitHub issues. Also use when analyzing a repository to plan issues or epics with subtasks. Trigger: github, issue, epic, subtask, label, milestone, assign.
+description: Use when creating, viewing, updating, or searching GitHub issues through the authenticated gh CLI. Also use when analyzing a repository to plan issues or epics with subtasks. Trigger: github, issue, epic, subtask, label, milestone, assign.
 ---
 
-# GitHub Issues
+# GitHub Issues (vía `gh`)
 
-## Herramientas disponibles
+## Herramientas
 
-| Tool | Uso |
-|------|-----|
-| `github_issue_write` `method:"create"` | Crear issue nuevo |
-| `github_issue_write` `method:"update"` | Editar issue existente (estado, labels, body, etc.) |
-| `github_issue_read` `method:"get"` | Ver detalles de un issue |
-| `github_list_issues` | Listar issues (filtros: state, labels, assignee) |
-| `github_issue_read` `method:"get_comments"` | Ver comentarios de un issue |
+Toda operación contra GitHub se hace con `gh` (ver la política "Forge Access: Authenticated CLIs First" en `AGENTS.md`). Si `gh` no está instalado o no está autenticado, **detente y exige** `gh auth login`; no uses tokens, `curl` con tokens ni MCP.
+
+| Necesidad      | Comando |
+| -------------- | ------- |
+| Crear issue    | `gh issue create --repo OWNER/REPO --title "..." --body-file <archivo>` |
+| Editar issue   | `gh issue edit <n> --repo OWNER/REPO ...` (título, labels, body) |
+| Ver issue      | `gh issue view <n> --repo OWNER/REPO` |
+| Ver comentarios| `gh issue view <n> --repo OWNER/REPO --comments` |
+| Listar issues  | `gh issue list --repo OWNER/REPO --state open --label ... --assignee ...` |
+| Comentar       | `gh issue comment <n> --repo OWNER/REPO --body-file <archivo>` |
+| Cerrar         | `gh issue close <n> --repo OWNER/REPO --reason completed` |
+
+Para lo que no cubra un subcomando, usa `gh api` (REST) o `gh api graphql`.
 
 ## Crear sub-issues (GraphQL)
 
 **Siempre vía GraphQL**, no REST. La REST API no soporta `parent`.
 
-```python
-# Endpoint: https://api.github.com/graphql
-mutation {
-  createIssue(input: {
-    repositoryId: "<REPO_NODE_ID>",
-    title: "...",
-    body: "...",
-    parentIssueId: "<PARENT_NODE_ID>"
-  }) {
-    issue { number title parent { number } }
-  }
-}
+```bash
+# 1. Obtener los node_id del repositorio y del issue padre
+gh api repos/OWNER/REPO --jq .node_id
+gh api repos/OWNER/REPO/issues/NUMBER --jq .node_id
+
+# 2. Crear el sub-issue con parentIssueId
+gh api graphql \
+  -f query='mutation($repoId: ID!, $title: String!, $body: String, $parent: ID!) {
+    createIssue(input: {
+      repositoryId: $repoId,
+      title: $title,
+      body: $body,
+      parentIssueId: $parent
+    }) {
+      issue { number title parent { number } }
+    }
+  }' \
+  -f repoId="$REPO_NODE_ID" \
+  -f title="Título del sub-issue" \
+  -f body="Descripción" \
+  -f parent="$PARENT_NODE_ID"
 ```
 
-Obtener `node_id` de un issue:
-```bash
-curl -s "https://api.github.com/repos/OWNER/REPO/issues/NUMBER" \
-  -H "Authorization: Bearer $GITHUB_TOKEN" | python3 -c "import sys,json; print(json.load(sys.stdin)['node_id'])"
-```
+`gh api` usa la sesión autenticada de la CLI; no hace falta gestionar tokens.
+
+## GitLab
+
+Este skill describe el modelo de issues/sub-issues de GitHub. En GitLab:
+
+- Usa `glab issue create/view/list/comment` y `glab api`.
+- Los epics y la jerarquía de issues de GitLab son distintos (epics de grupo y `parent_id` en la API de issues); no traslades `parentIssueId` de GitHub. Consulta la API de la instancia concreta.
+- Si `glab` no está instalado o autenticado, detente y exige `glab auth login`.
 
 ## Prefijos de título
 
@@ -64,7 +83,7 @@ Tamaño opcional: `xs`, `s`, `m`, `xl`.
 
 ## Commits
 
-`tipo: descripción breve`. Commits atómicos y pequeños. `ruff check` / lint pasa antes de commit.
+`tipo: descripción breve`. Commits atómicos y pequeños. Pasa el lint/check definido por el repositorio antes de commit (no asumas una herramienta concreta: puede ser `ruff`, `golangci-lint`, `eslint`, etc.).
 
 ## Reglas importantes
 
