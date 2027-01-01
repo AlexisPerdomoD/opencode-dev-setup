@@ -1,6 +1,6 @@
 # Opencode Dev Setup
 
-Configuración reproducible de [opencode](https://opencode.ai) (V2) como herramienta de desarrollo.
+Reproducible [opencode](https://opencode.ai) (V2) configuration as a development tool.
 
 ## Setup
 
@@ -9,71 +9,71 @@ git clone https://github.com/AlexisPerdomoD/opencode-dev-setup.git
 cd opencode-dev-setup
 ```
 
-No hay dependencias que instalar: este repo solo contiene configuración, instrucciones y skills. OpenCode descubre automáticamente los skills de `skills/` y carga `AGENTS.md` como instrucciones globales.
+There are no dependencies to install: this repo contains only configuration, instructions, and skills. OpenCode automatically discovers skills under `skills/` and loads `AGENTS.md` as global instructions.
 
-## Estructura
+## Structure
 
 ```
-├── opencode.json          # Configuración principal (MCP y schema)
-├── cli.json               # Ajustes de la CLI/TUI de OpenCode
-├── AGENTS.md              # Instrucciones globales (CLI-first, verificación, out-of-scope)
+├── opencode.json          # Main config (MCP and schema)
+├── cli.json               # OpenCode CLI/TUI preferences
+├── AGENTS.md              # Global instructions (CLI-first, verification, out-of-scope)
 ├── README.md
 └── skills/
-    ├── forge-workflow/    # Metodología de issues/epics, cambios semánticos y PRs/MRs
-    ├── github-issues/     # Comandos gh y convenciones de issues
-    └── github-workflow/   # Contexto de sesión y descubrimiento en forjas
+    ├── forge-workflow/    # Issues/epics methodology, semantic changes, PRs/MRs
+    ├── github-issues/     # gh commands and issue conventions
+    └── github-workflow/   # Session context and forge discovery
 ```
 
-## Forjas: GitHub y GitLab (CLI-first)
+## Forges: GitHub and GitLab (CLI-first)
 
-La vía canónica para GitHub y GitLab son las CLIs autenticadas. La **política completa** (reglas, verificación de identidad y bloqueo si falta CLI o login) está en `AGENTS.md` → "Forge Access: Authenticated CLIs First". El transporte git (`clone`, `fetch`, `pull`, `push`) sigue usando las credenciales git del repositorio.
+The canonical way to interact with GitHub and GitLab is through authenticated official CLIs. The **full policy** (rules, identity checks, and blocking when the CLI or login is missing) lives in `AGENTS.md` → "Forge Access: Authenticated CLIs First". Ordinary git transport (`clone`, `fetch`, `pull`, `push`) keeps using the repository's configured git credentials.
 
-Instalación y login:
+Installation and login:
 
-| Forja  | CLI    | Instalación | Login |
-| ------ | ------ | ----------- | ----- |
+| Forge  | CLI    | Installation | Login |
+| ------ | ------ | ------------ | ----- |
 | GitHub | `gh`   | <https://github.com/cli/cli#installation> | `gh auth login` |
-| GitLab | `glab` | <https://gitlab.com/gitlab-org/cli#installation> — p. ej. `sudo xbps-install -S glab` en Void Linux o `sudo pacman -S glab` en Arch | `glab auth login` |
+| GitLab | `glab` | <https://gitlab.com/gitlab-org/cli#installation> — e.g. `sudo xbps-install -S glab` on Void Linux or `sudo pacman -S glab` on Arch | `glab auth login` |
 
-## Skills incluidos
+## Included Skills
 
-Los skills se cargan bajo demanda, según la tarea:
+Skills load on demand, depending on the task:
 
-- **forge-workflow**: metodología de issues/epics, cambios semánticos en el árbol de issues, PRs/MRs y verificación de descripciones.
-- **github-issues**: comandos `gh` para issues y sub-issues (GraphQL), convenciones de títulos, labels y commits; notas para GitLab.
-- **github-workflow**: contexto al inicio de sesión y comandos de descubrimiento de forja con `gh`/`glab`.
+- **forge-workflow**: issues/epics methodology, semantic changes in the issue tree, PRs/MRs, and description verification.
+- **github-issues**: `gh` commands for issues and sub-issues (GraphQL), title/label/commit conventions, plus notes for GitLab.
+- **github-workflow**: session-start context and forge discovery commands with `gh`/`glab`.
 
 ## MCP
 
-Los servidores MCP se declaran en `opencode.json` bajo `mcp.servers`. En OpenCode V2 se usa `"disabled": true` para dejar un servidor declarado sin conectarlo (no existe `enabled`).
+MCP servers are declared in `opencode.json` under `mcp.servers`. OpenCode V2 uses `"disabled": true` to keep a server declared without connecting it (there is no `enabled` field).
 
-| Servidor   | Tipo  | Estado                    | Requisitos              |
-| ---------- | ----- | ------------------------- | ----------------------- |
-| `linkedin` | local | deshabilitado por defecto | `uv`/`uvx` y sesión de LinkedIn |
+| Server     | Type  | Status              | Requirements             |
+| ---------- | ----- | ------------------- | ------------------------ |
+| `linkedin` | local | disabled by default | `uv`/`uvx` and a LinkedIn session |
 
-### LinkedIn (opcional)
+### LinkedIn (optional)
 
-Para usarlo, cambia `"disabled": false` en `opencode.json` (la recarga de config es automática) y asegúrate de tener `uv`/`uvx` en el PATH:
+To enable it, change `"disabled": false` in `opencode.json` (config reloads automatically) and make sure `uv`/`uvx` is on your PATH:
 
 ```bash
 uvx mcp-server-linkedin@latest --status
 uvx mcp-server-linkedin@latest --login
 ```
 
-La sesión se guarda en `~/.linkedin-mcp/`. Este servidor usa el navegador y la sesión del usuario, no la API oficial de LinkedIn; revisa el riesgo de scraping antes de usarlo con una cuenta corporativa.
+The session is stored in `~/.linkedin-mcp/`. This server uses the browser and the user's session rather than LinkedIn's official API; review the scraping risk before using it with a corporate account.
 
-Los MCPs de GitHub y Slack se retiraron de la configuración: para GitHub/GitLab la vía canónica son las CLIs `gh`/`glab`. La configuración anterior (incluida la guía de OAuth de Slack) permanece en el historial de git de este repositorio.
+The GitHub and Slack MCPs were removed from the configuration: for GitHub/GitLab, the canonical path is the `gh`/`glab` CLIs. The previous configuration (including the Slack OAuth guide) remains in this repository's git history.
 
-## Dependencias
+## Dependencies
 
-Este repositorio **no tiene dependencias de Node.js** en el estado actual: no hay `package.json` ni lockfiles.
+This repo has **no Node.js dependencies** in its current state: no `package.json` or lockfiles.
 
 - [opencode](https://opencode.ai) V2.
-- `gh` — requerido para trabajar con GitHub.
-- `glab` — requerido para trabajar con GitLab.
-- `uv`/`uvx` — solo si se habilita el MCP de LinkedIn.
-- Node.js/pnpm — no requeridos hoy. Si en el futuro se añade una skill con dependencias de Node, se usará **pnpm** como gestor (por seguridad y eficiencia de memoria) y se commiteará únicamente `pnpm-lock.yaml`.
+- `gh` — required for GitHub work.
+- `glab` — required for GitLab work.
+- `uv`/`uvx` — only if you enable the LinkedIn MCP.
+- Node.js/pnpm — not required today. If a skill with Node dependencies is added later, use **pnpm** as the package manager (for security and memory efficiency) and commit only `pnpm-lock.yaml`.
 
 ---
 
-**Autor**: Alexis J Perdomo D — Backend Engineer (Go, Python, PostgreSQL)
+**Author**: Alexis J Perdomo D — Backend Engineer (Go, Python, PostgreSQL)
