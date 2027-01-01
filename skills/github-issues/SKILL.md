@@ -3,34 +3,34 @@ name: github-issues
 description: Use when creating, viewing, updating, or searching GitHub issues through the authenticated gh CLI, and for issue/PR title, label and commit conventions. Trigger: github, issue, epic, subtask, label, milestone, assign, commit.
 ---
 
-# GitHub Issues (vía `gh`)
+# GitHub Issues (via `gh`)
 
-Política de acceso a la forja (CLI autenticada, verificación y bloqueo si falta): `AGENTS.md` → "Forge Access: Authenticated CLIs First". Metodología de epics, cambios semánticos y PRs/MRs: skill `forge-workflow`.
+Forge access policy (authenticated CLI, verification, and blocking if missing): `AGENTS.md` → "Forge Access: Authenticated CLIs First". Methodology for epics, semantic changes, and PRs/MRs: `forge-workflow` skill.
 
-## Herramientas
+## Tools
 
-| Necesidad       | Comando |
+| Need            | Command |
 | --------------- | ------- |
-| Crear issue     | `gh issue create --repo OWNER/REPO --title "..." --body-file <archivo>` |
-| Editar issue    | `gh issue edit <n> --repo OWNER/REPO ...` (título, labels, body) |
-| Ver issue       | `gh issue view <n> --repo OWNER/REPO` |
-| Ver comentarios | `gh issue view <n> --repo OWNER/REPO --comments` |
-| Listar issues   | `gh issue list --repo OWNER/REPO --state open --label ... --assignee ...` |
-| Comentar        | `gh issue comment <n> --repo OWNER/REPO --body-file <archivo>` |
-| Cerrar          | `gh issue close <n> --repo OWNER/REPO --reason completed` |
+| Create issue    | `gh issue create --repo OWNER/REPO --title "..." --body-file <file>` |
+| Edit issue      | `gh issue edit <n> --repo OWNER/REPO ...` (title, labels, body) |
+| View issue      | `gh issue view <n> --repo OWNER/REPO` |
+| View comments   | `gh issue view <n> --repo OWNER/REPO --comments` |
+| List issues     | `gh issue list --repo OWNER/REPO --state open --label ... --assignee ...` |
+| Comment         | `gh issue comment <n> --repo OWNER/REPO --body-file <file>` |
+| Close           | `gh issue close <n> --repo OWNER/REPO --reason completed` |
 
-Para lo que no cubra un subcomando, usa `gh api` (REST) o `gh api graphql`; la sesión autenticada de la CLI se usa automáticamente, sin gestionar tokens.
+For anything a subcommand does not cover, use `gh api` (REST) or `gh api graphql`; the CLI's authenticated session is used automatically, with no token management.
 
-## Crear sub-issues (GraphQL)
+## Creating Sub-issues (GraphQL)
 
-**Siempre vía GraphQL**, no REST. La REST API no soporta `parent`.
+**Always via GraphQL**, not REST. The REST API does not support `parent`.
 
 ```bash
-# 1. Obtener los node_id del repositorio y del issue padre
+# 1. Get the node_id of the repository and the parent issue
 gh api repos/OWNER/REPO --jq .node_id
 gh api repos/OWNER/REPO/issues/NUMBER --jq .node_id
 
-# 2. Crear el sub-issue con parentIssueId
+# 2. Create the sub-issue with parentIssueId
 gh api graphql \
   -f query='mutation($repoId: ID!, $title: String!, $body: String, $parent: ID!) {
     createIssue(input: {
@@ -43,50 +43,50 @@ gh api graphql \
     }
   }' \
   -f repoId="$REPO_NODE_ID" \
-  -f title="Título del sub-issue" \
-  -f body="Descripción" \
+  -f title="Sub-issue title" \
+  -f body="Description" \
   -f parent="$PARENT_NODE_ID"
 ```
 
 ## GitLab
 
-Este skill describe el modelo de issues/sub-issues de GitHub. En GitLab:
+This skill describes GitHub's issues/sub-issues model. On GitLab:
 
-- Usa `glab issue create/view/list/comment` y `glab api`.
-- Los epics y la jerarquía de issues de GitLab son distintos (epics de grupo y `parent_id` en la API de issues); no traslades `parentIssueId` de GitHub. Consulta la API de la instancia concreta.
+- Use `glab issue create/view/list/comment` and `glab api`.
+- GitLab's epics and issue hierarchy are different (group epics and `parent_id` in the issues API); do not carry over GitHub's `parentIssueId`. Consult the API of the specific instance.
 
-## Convenciones (defecto si el repo no define las suyas)
+## Conventions (Defaults if the Repo Defines None)
 
-Prevalecen siempre los tipos de issue, labels y prefijos definidos por el repositorio; lo siguiente aplica solo cuando no hay convención propia.
+The repository's own issue types, labels, and prefixes always take precedence; the following apply only when there is no local convention.
 
-### Prefijos de título
+### Title Prefixes
 
-| Prefijo | Uso |
-|---------|-----|
-| `feat:` | Nueva funcionalidad |
-| `fix:` | Corrección de bug |
-| `refactor:` | Cambio de estructura |
-| `style:` | Lint, formato |
-| `chore:` | Dependencias, tooling |
-| `docs:` | Documentación |
+| Prefix | Use |
+|--------|-----|
+| `feat:` | New feature |
+| `fix:` | Bug fix |
+| `refactor:` | Structural change |
+| `style:` | Lint, formatting |
+| `chore:` | Dependencies, tooling |
+| `docs:` | Documentation |
 | `test:` | Tests |
-| `revert:` | Reversión |
+| `revert:` | Reversal |
 
-Ejemplo en proyectos con numeración de módulos: `[F1.1]`, `[FE.2]` — sin números hardcodeados en títulos.
+Example for projects using module numbering: `[F1.1]`, `[FE.2]` — no hardcoded numbers in titles.
 
 ### Labels
 
-- `epic` — issue padre que agrupa subtasks.
-- `blocked` — esperando dependencia externa.
-- `in-progress` — en desarrollo activo.
-- Tamaño opcional: `xs`, `s`, `m`, `xl`.
+- `epic` — parent issue that groups subtasks.
+- `blocked` — waiting on an external dependency.
+- `in-progress` — actively under development.
+- Optional size: `xs`, `s`, `m`, `xl`.
 
 ### Commits
 
-`tipo: descripción breve`. Commits atómicos y pequeños. Pasa el lint/check definido por el repositorio antes de commit (no asumas una herramienta concreta: puede ser `ruff`, `golangci-lint`, `eslint`, etc.).
+`type: brief description`. Atomic, small commits. Run the repo's lint/check before committing (do not assume a specific tool: it may be `ruff`, `golangci-lint`, `eslint`, etc.).
 
-## Reglas importantes
+## Important Rules
 
-1. **Esperar aprobación explícita** antes de crear issues (el usuario dice "dale", "approved", etc.).
-2. **Frontend tasks → repo de frontend**, no en el repo de backend.
-3. **No asumir contexto** de sesiones anteriores — preguntar si no estás seguro.
+1. **Wait for explicit approval** before creating issues (the user says "go ahead", "approved", etc.).
+2. **Frontend tasks → frontend repo**, not the backend repo.
+3. **Do not assume context** from previous sessions — ask if unsure.

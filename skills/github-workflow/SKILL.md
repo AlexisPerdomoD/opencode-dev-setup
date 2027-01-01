@@ -3,25 +3,25 @@ name: github-workflow
 description: Use when starting a new session, exploring a codebase, or getting context about a project hosted on GitHub or GitLab, and for general session-context rules. Trigger: contexto, explorar, convenciones, proyecto, arquitectura, plan.
 ---
 
-# Workflow de repositorio (GitHub / GitLab)
+# Repository Workflow (GitHub / GitLab)
 
-Política de acceso a la forja: `AGENTS.md` → "Forge Access: Authenticated CLIs First". Metodología de issues, epics y PRs/MRs: skill `forge-workflow`. Convenciones de títulos, labels y commits: skill `github-issues`.
+Forge access policy: `AGENTS.md` → "Forge Access: Authenticated CLIs First". Issues/epics and PRs/MRs methodology: `forge-workflow` skill. Title, label, and commit conventions: `github-issues` skill.
 
-## Obtener contexto al inicio de sesión
+## Getting Context at Session Start
 
-1. **Proyecto específico**: leer `README.md`, `AGENTS.md` (si existe), `doc/` del repo.
-2. **Estructura del código**: `glob`, `grep` y `read` para navegar; subagente `explore` para búsquedas amplias.
-3. **Forja y equipos** (requiere CLI autenticada según `AGENTS.md`):
-   - GitHub: identidad con `gh api user --jq .login`; equipos con `gh api user/teams` (o `gh api orgs/<org>/teams`); buscar repos con `gh search repos <término>` o `gh api search/repositories -f q=<término>`; estado de trabajo con `gh issue list` / `gh pr list`.
-   - GitLab: identidad con `glab api user --jq .username`; proyectos con `glab repo list` / `glab api projects`; estado de trabajo con `glab issue list` / `glab mr list`. Si un subcomando no existe, usa `glab api <endpoint>`.
+1. **Specific project**: read `README.md`, `AGENTS.md` (if present), and `doc/` in the repo.
+2. **Code structure**: use `glob`, `grep`, and `read` to navigate; use the `explore` subagent for broad searches.
+3. **Forge and teams** (requires an authenticated CLI per `AGENTS.md`):
+   - GitHub: identity with `gh api user --jq .login`; teams with `gh api user/teams` (or `gh api orgs/<org>/teams`); find repos with `gh search repos <term>` or `gh api search/repositories -f q=<term>`; work status with `gh issue list` / `gh pr list`.
+   - GitLab: identity with `glab api user --jq .username`; projects with `glab repo list` / `glab api projects`; work status with `glab issue list` / `glab mr list`. If a subcommand does not exist, use `glab api <endpoint>`.
 
-## Reglas de contexto
+## Context Rules
 
-- **No asumir** que el contexto de una sesión anterior aplica a la actual.
-- **Preguntar** si las instrucciones del usuario no están claras.
-- **Notas del usuario** sobre scope, prioridades o decisiones → son de esa sesión, no globales.
+- **Do not assume** that context from a previous session applies to the current one.
+- **Ask** when the user's instructions are unclear.
+- **User notes** about scope, priorities, or decisions → belong to that session only, not global rules.
 
 ## Planning
 
-- Proponer primero, esperar aprobación antes de ejecutar.
-- Issues: metodología en `forge-workflow`, comandos y convenciones en `github-issues`; en GitLab usa `glab` y la API de GitLab.
+- Propose first, wait for approval before executing.
+- Issues: methodology in `forge-workflow`, commands and conventions in `github-issues`; on GitLab, use `glab` and the GitLab API.

@@ -1,6 +1,6 @@
-# Convenciones de issues y commits
+# Issue and Commit Conventions
 
-Fuente única: skill `github-issues` (prefijos de título, labels, commits, comandos `gh`/`glab` y regla de frontend).
+Single source: `github-issues` skill (title prefixes, labels, commits, `gh`/`glab` commands, and the frontend rule).
 
-- Metodología de epics, cambios semánticos y PRs/MRs: skill `forge-workflow`.
-- Política de acceso a forjas: `AGENTS.md` → "Forge Access: Authenticated CLIs First".
+- Epics, semantic changes, and PRs/MRs methodology: `forge-workflow` skill.
+- Forge access policy: `AGENTS.md` → "Forge Access: Authenticated CLIs First".
